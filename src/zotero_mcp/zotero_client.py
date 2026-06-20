@@ -92,11 +92,20 @@ class ZoteroClient:
     def update_item_metadata(self, item_key: str, updates: dict[str, Any]) -> dict:
         """Update metadata fields of an existing item."""
         item = self.zot.item(item_key)
+        applied = []
+        skipped = []
         for field, value in updates.items():
             if field in item["data"]:
                 item["data"][field] = value
+                applied.append(field)
+            else:
+                skipped.append(field)
         self.zot.update_item(item)
-        return {"status": "success", "key": item_key, "updated_fields": list(updates.keys())}
+        result: dict[str, Any] = {"status": "success", "key": item_key, "updated_fields": applied}
+        if skipped:
+            result["skipped_fields"] = skipped
+            result["warning"] = f"Fields not found on item: {', '.join(skipped)}"
+        return result
 
     def get_recent_items(self, limit: int = 20) -> list[dict]:
         """Get recently added items."""
