@@ -176,13 +176,14 @@ async def list_resources() -> list[Resource]:
 @app.read_resource()
 async def read_resource(uri: str) -> str:
     client = get_client()
+    uri_str = str(uri)
 
-    if uri == "zotero://recent":
+    if uri_str.rstrip("/") == "zotero://recent":
         items = client.get_recent_items(20)
         return json.dumps(items, ensure_ascii=False, indent=2)
 
-    if uri.startswith("zotero://collection/"):
-        collection_key = uri.split("/")[-1]
+    if uri_str.startswith("zotero://collection/"):
+        collection_key = uri_str.split("/")[-1]
         items = client.get_collection_items(collection_key)
         return json.dumps(items, ensure_ascii=False, indent=2)
 

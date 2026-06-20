@@ -29,8 +29,8 @@ class ZoteroClient:
         return self._format_item(item)
 
     def get_collections(self) -> list[dict]:
-        """List all collections."""
-        collections = self.zot.collections()
+        """List all collections (paginated)."""
+        collections = self.zot.everything(self.zot.collections())
         return [
             {
                 "key": c["key"],
